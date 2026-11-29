@@ -1576,7 +1576,7 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: rgba(214,17
 /* Editorial team profile pages. */
 .profile-page { background: var(--paper); color: var(--ink); }
 .profile-page .site-header { position: absolute; border-bottom-color: #11111124; }
-.profile-page .site-header .brand-logo { filter: brightness(0); }
+.profile-page .site-header .brand-logo { filter: none; }
 .profile-page .site-header .header-contact { color: var(--ink); border-color: #11111155; }
 .profile-page .site-header .header-contact:hover, .profile-page .site-header .header-contact:focus-visible { color: #080a08; border-color: var(--yellow); }
 .profile-page .menu-toggle { color: var(--ink); }
@@ -1913,5 +1913,256 @@ body { top: 0 !important; }
   }
   .site-header {
     top: var(--language-note-height, 0px) !important;
+  }
+}
+
+
+/* Circular video support widget — compact, fixed to the lower-right corner. */
+.video-support-widget {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right, 0px));
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  z-index: 1050;
+  font-family: var(--font, "Host Grotesk", sans-serif);
+}
+.video-support-trigger {
+  width: 66px;
+  height: 66px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 50%;
+  background: #223221;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+  transition: transform .22s ease, background-color .22s ease;
+}
+.video-support-trigger:hover { background: #B70D0D; transform: translateY(-3px); }
+.video-support-trigger svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.video-support-trigger-label { font-size: 10px; line-height: 1; font-weight: 600; }
+.video-support-player {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(190px, 24vw, 270px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #172719;
+  border: 2px solid rgba(255,255,255,.9);
+  box-shadow: 0 12px 38px rgba(0,0,0,.32);
+  animation: support-video-in .28s cubic-bezier(.2,.75,.25,1) both;
+}
+.video-support-player[hidden], .video-support-trigger[hidden] { display: none; }
+.video-support-media { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.video-support-controls { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; padding: 38px 28px 24px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.58)); }
+.video-support-controls button, .video-support-close { border: 0; color: #fff; cursor: pointer; display: grid; place-items: center; background: rgba(20,25,20,.48); backdrop-filter: blur(8px); }
+.video-support-controls button { width: 34px; height: 34px; border-radius: 50%; }
+.video-support-controls svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.video-support-play .support-play-icon { display: none; }
+.video-support-play[aria-label="Play video"] .support-pause-icon { display: none; }
+.video-support-play[aria-label="Play video"] .support-play-icon { display: block; }
+.video-support-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; font-size: 23px; line-height: 1; }
+.video-support-trigger:focus-visible, .video-support-player button:focus-visible { outline: 3px solid #D6B316; outline-offset: 3px; }
+@keyframes support-video-in { from { opacity: 0; transform: scale(.78) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@media (max-width: 600px) {
+  .video-support-widget { right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  .video-support-trigger { width: 58px; height: 58px; }
+  .video-support-player { width: min(62vw, 228px); }
+  .video-support-controls { padding: 32px 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-support-trigger { transition: none; }
+  .video-support-player { animation: none; }
+}
+
+/* Make the support player's close control unmistakable and keep it outside the circular crop. */
+.video-support-player {
+  overflow: visible;
+}
+.video-support-media {
+  border-radius: 50%;
+  overflow: hidden;
+}
+.video-support-controls {
+  border-radius: 0 0 50% 50%;
+  overflow: hidden;
+}
+.video-support-close {
+  position: absolute !important;
+  top: -10px !important;
+  right: -10px !important;
+  z-index: 20 !important;
+  width: 38px !important;
+  height: 38px !important;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  background: #B70D0D !important;
+  color: #fff !important;
+  font-size: 25px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+.video-support-close:hover {
+  background: #223221 !important;
+  transform: scale(1.06);
+}
+@media (max-width: 600px) {
+  .video-support-close {
+    top: -8px !important;
+    right: -8px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
+
+
+/* Ensure the support volume control sits above the video and receives taps. */
+.video-support-media {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.video-support-controls {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+.video-support-controls button {
+  position: relative;
+  z-index: 6;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.video-support-mute .support-unmuted-icon { display: none; }
+.video-support-widget.is-unmuted .video-support-mute .support-muted-icon { display: none; }
+.video-support-widget.is-unmuted .video-support-mute .support-unmuted-icon { display: block; }
+.video-support-close { z-index: 10 !important; }
+
+
+/* Captions control for the floating circular support video. */
+.video-support-captions {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 10px/1 var(--font, "Host Grotesk", sans-serif);
+  letter-spacing: .02em;
+}
+.video-support-captions[aria-pressed="true"] {
+  background: #D6B316;
+  color: #172719;
+}
+.video-support-media::cue {
+  color: #fff;
+  background: rgba(15, 18, 15, .82);
+  font-family: "Host Grotesk", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .video-support-captions {
+    min-width: 32px;
+    height: 32px;
+    font-size: 9px;
+  }
+  .video-support-media::cue { font-size: 12px; }
+}
+
+
+/* Full-width jersey artwork closes the Adelayo Law site and profile footers. */
+.footer-jersey-banner {
+  position: relative;
+  display: block;
+  width: calc(100% + 12vw);
+  margin: clamp(28px, 4vw, 54px) -6vw -24px;
+  overflow: hidden;
+  line-height: 0;
+  background: #223221;
+}
+.footer-jersey-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+}
+.profile-footer + .footer-jersey-banner {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+@media (max-width: 560px) {
+  .footer-jersey-banner {
+    width: calc(100% + 12vw);
+    margin-left: -6vw;
+    margin-right: -6vw;
+    margin-bottom: -22px;
+  }
+}
+
+
+/* Support video captions: custom overlay keeps text visible inside the circular crop. */
+.video-support-caption {
+  position: absolute;
+  z-index: 4;
+  left: 12%;
+  right: 12%;
+  bottom: 64px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(12, 16, 13, .84);
+  color: #fff;
+  font: 600 13px/1.3 "Host Grotesk", sans-serif;
+  text-align: center;
+  text-wrap: pretty;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+.video-support-caption[hidden] { display: none; }
+.video-support-captions[aria-pressed="true"] {
+  background: #D6B316 !important;
+  color: #172719 !important;
+}
+.video-support-captions[aria-pressed="false"] {
+  background: rgba(20,25,20,.48) !important;
+  color: #fff !important;
+}
+.video-support-mute,
+.video-support-captions,
+.video-support-play {
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+.video-support-controls {
+  pointer-events: none;
+  z-index: 6;
+}
+.video-support-controls button {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 7;
+}
+.video-support-media {
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .video-support-caption {
+    left: 10%;
+    right: 10%;
+    bottom: 58px;
+    padding: 5px 6px;
+    font-size: 10px;
+    line-height: 1.25;
   }
 }
