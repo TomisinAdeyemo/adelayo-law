@@ -189,4 +189,162 @@
     }
   });
 
+
+  // Floating circular video support widget. Opens only after a visitor clicks.
+  const supportWidget = document.createElement('div');
+  supportWidget.className = 'video-support-widget';
+  supportWidget.innerHTML = `
+    <button class="video-support-trigger" type="button" aria-label="Open video support" aria-expanded="false" aria-controls="video-support-player">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+      <span class="video-support-trigger-label">Support</span>
+    </button>
+    <section class="video-support-player" id="video-support-player" aria-label="Video support from Adelayo Law" hidden>
+      <video class="video-support-media" playsinline preload="none" poster="assets/adelayo-support-poster.jpg">
+        <source src="assets/adelayo-support-video.mp4" type="video/mp4">
+        <track class="video-support-caption-track" kind="captions" src="assets/adelayo-support-captions.vtt" srclang="en" label="English">
+        Your browser does not support embedded video.
+      </video>
+      <div class="video-support-caption" aria-live="polite" aria-atomic="true" hidden></div>
+      <div class="video-support-controls">
+        <button class="video-support-play" type="button" aria-label="Pause video">
+          <svg class="support-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          <svg class="support-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+        </button>
+        <button class="video-support-mute" type="button" aria-label="Mute video" aria-pressed="true" title="Mute video">
+          <svg class="support-muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+          <svg class="support-unmuted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>
+        </button>
+        <button class="video-support-captions" type="button" aria-label="Turn captions off" aria-pressed="true" title="Captions on">
+          <span aria-hidden="true">CC</span>
+        </button>
+      </div>
+      <button class="video-support-close" type="button" aria-label="Close video support">×</button>
+    </section>`;
+  document.body.appendChild(supportWidget);
+  const supportTrigger = supportWidget.querySelector('.video-support-trigger');
+  const supportPlayer = supportWidget.querySelector('.video-support-player');
+  const supportVideo = supportWidget.querySelector('.video-support-media');
+  const supportPlay = supportWidget.querySelector('.video-support-play');
+  const supportMute = supportWidget.querySelector('.video-support-mute');
+  const supportCaptions = supportWidget.querySelector('.video-support-captions');
+  const supportCaptionTrack = supportWidget.querySelector('.video-support-caption-track');
+  const supportCaption = supportWidget.querySelector('.video-support-caption');
+  const supportClose = supportWidget.querySelector('.video-support-close');
+
+  const supportCaptionCues = [
+    { start: 2.025, end: 3.232, text: 'Welcome to Adelayo Law Firm.' },
+    { start: 3.536, end: 5.914, text: 'If you have any questions, please feel free to reach out to us.' },
+    { start: 5.951, end: 7.300, text: "We'll be happy to connect with you." }
+  ];
+  let supportCaptionsEnabled = true;
+
+  function updateSupportCaption() {
+    const cue = supportCaptionsEnabled
+      ? supportCaptionCues.find(item => supportVideo.currentTime >= item.start && supportVideo.currentTime < item.end)
+      : null;
+    supportCaption.textContent = cue ? cue.text : '';
+    supportCaption.hidden = !cue || supportPlayer.hidden;
+  }
+
+  function setSupportCaptions(enabled) {
+    supportCaptionsEnabled = enabled;
+    if (supportCaptionTrack && supportCaptionTrack.track) {
+      // Hidden mode loads and parses the VTT cues without drawing the browser's
+      // default caption box; the custom overlay below keeps captions legible in
+      // the circular player across browsers.
+      supportCaptionTrack.track.mode = 'hidden';
+    }
+    supportCaptions.setAttribute('aria-pressed', String(enabled));
+    supportCaptions.setAttribute('aria-label', enabled ? 'Turn captions off' : 'Turn captions on');
+    supportCaptions.title = enabled ? 'Captions on' : 'Captions off';
+    supportWidget.classList.toggle('support-captions-on', enabled);
+    updateSupportCaption();
+  }
+
+  function setSupportMuted(muted) {
+    supportVideo.muted = muted;
+    if (!muted) supportVideo.volume = 1;
+    supportMute.setAttribute('aria-label', muted ? 'Unmute video' : 'Mute video');
+    supportMute.setAttribute('aria-pressed', String(!muted));
+    supportMute.title = muted ? 'Turn sound on' : 'Mute sound';
+    supportWidget.classList.toggle('is-unmuted', !muted);
+  }
+
+  function closeSupportVideo() {
+    supportVideo.pause();
+    supportCaption.hidden = true;
+    supportPlayer.hidden = true;
+    supportTrigger.hidden = false;
+    supportTrigger.setAttribute('aria-expanded', 'false');
+    supportTrigger.focus();
+  }
+
+  supportTrigger.addEventListener('click', () => {
+    supportPlayer.hidden = false;
+    supportTrigger.hidden = true;
+    supportTrigger.setAttribute('aria-expanded', 'true');
+    setSupportCaptions(true);
+
+    // Opening the player is an explicit user gesture, so first attempt playback
+    // with sound. Browsers that block audible playback fall back to muted playback.
+    setSupportMuted(false);
+    supportVideo.currentTime = 0;
+    const playback = supportVideo.play();
+    if (playback && typeof playback.then === 'function') {
+      playback.then(() => {
+        supportPlay.setAttribute('aria-label', 'Pause video');
+      }).catch(() => {
+        setSupportMuted(true);
+        supportVideo.play().then(() => {
+          supportPlay.setAttribute('aria-label', 'Pause video');
+        }).catch(() => {
+          supportPlay.setAttribute('aria-label', 'Play video');
+        });
+      });
+    }
+    supportClose.focus();
+    updateSupportCaption();
+  });
+
+  supportPlay.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (supportVideo.paused) {
+      supportVideo.play().then(() => supportPlay.setAttribute('aria-label', 'Pause video')).catch(() => {});
+    } else {
+      supportVideo.pause();
+      supportPlay.setAttribute('aria-label', 'Play video');
+    }
+  });
+
+  supportVideo.addEventListener('play', () => supportPlay.setAttribute('aria-label', 'Pause video'));
+  supportVideo.addEventListener('pause', () => supportPlay.setAttribute('aria-label', 'Play video'));
+  supportVideo.addEventListener('timeupdate', updateSupportCaption);
+  supportVideo.addEventListener('seeked', updateSupportCaption);
+  supportVideo.addEventListener('ended', () => {
+    supportPlay.setAttribute('aria-label', 'Play video');
+    updateSupportCaption();
+  });
+
+  supportCaptions.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    setSupportCaptions(!supportCaptionsEnabled);
+  });
+
+  supportMute.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    const shouldMute = !supportVideo.muted;
+    setSupportMuted(shouldMute);
+    if (!shouldMute && supportVideo.paused) {
+      supportVideo.play().then(() => supportPlay.setAttribute('aria-label', 'Pause video')).catch(() => {});
+    }
+  });
+
+  supportClose.addEventListener('click', closeSupportVideo);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !supportPlayer.hidden) closeSupportVideo();
+  });
+
 })();
