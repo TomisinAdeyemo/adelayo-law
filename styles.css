@@ -1107,7 +1107,7 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: rgba(192,15
 
 /* Homepage social channels */
 .home-socials {
-  padding: clamp(76px, 10vw, 148px) 5.2vw clamp(58px, 7vw, 96px);
+  padding: clamp(76px, 10vw, 148px) 5.2vw 0;
   background: var(--green);
   color: #fff;
   overflow: hidden;
@@ -1300,7 +1300,7 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: rgba(192,15
 .home-socials-foot a:hover { color: var(--yellow); }
 
 @media (max-width: 760px) {
-  .home-socials { padding: 76px 5vw 58px; }
+  .home-socials { padding: 76px 5vw 0; }
   .home-socials-head { display: block; margin-bottom: 34px; }
   .home-socials-head h2 { font-size: clamp(58px, 15vw, 92px); }
   .home-socials-head > p { margin: 25px 0 0; max-width: 390px; }
@@ -2088,7 +2088,11 @@ body { top: 0 !important; }
   margin: clamp(28px, 4vw, 54px) -6vw -24px;
   overflow: hidden;
   line-height: 0;
-  background: #185114;
+  background-color: #185114;
+  background-image: url('assets/jersey-collage-bg.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .footer-jersey-banner img {
   display: block;
@@ -2200,4 +2204,67 @@ body { top: 0 !important; }
   width: 15px;
   height: 15px;
   min-width: 15px;
+}
+
+
+/* Standalone full-width artwork section, independent of the green social section. */
+.home-plate-banner-section {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+.home-plate-banner {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  line-height: 0;
+  background: #fff;
+}
+.home-plate-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: 2048 / 261;
+  object-fit: contain;
+}
+
+
+/* Number-plate banner: break out of any constrained content wrapper and fill the viewport. */
+.home-plate-banner-section {
+  display: block;
+  position: relative;
+  width: 100vw !important;
+  max-width: none !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+  padding: 0 !important;
+  border: 0;
+  background: #fff;
+}
+.home-plate-banner {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  line-height: 0;
+  background: #fff;
+}
+.home-plate-banner img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: 2048 / 277;
+  object-fit: contain;
 }
