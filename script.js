@@ -347,4 +347,62 @@
     if (event.key === 'Escape' && !supportPlayer.hidden) closeSupportVideo();
   });
 
+
+  // Switch the displayed office details and map without leaving the page.
+  const officeButtons = document.querySelectorAll('.office-switch-button');
+  const officeData = {
+    phoenix: {
+      label: 'MAIN OFFICE',
+      city: 'Phoenix',
+      address: 'Adelayo Law Firm, PLLC<br>802 N. 5th Ave<br>Phoenix, AZ 85003',
+      mapCity: 'PHOENIX, AZ',
+      street: '802 N. 5TH AVE',
+      region: 'PHOENIX, ARIZONA',
+      mapUrl: 'https://www.google.com/maps?q=Adelayo%20Law%20Firm%2C%20PLLC%2C%20802%20N.%205th%20Ave%2C%20Phoenix%2C%20AZ%2085003&output=embed',
+      directions: 'https://www.google.com/maps/search/?api=1&query=Adelayo+Law+Firm+PLLC%2C+802+N+5th+Ave%2C+Phoenix%2C+AZ+85003',
+      title: 'Map showing Adelayo Law Firm, PLLC at 802 N. 5th Ave, Phoenix, Arizona 85003'
+    },
+    glendale: {
+      label: 'SECOND OFFICE',
+      city: 'Glendale',
+      address: 'Adelayo Law Firm, PLLC<br>5620 W. Thunderbird Road<br>Suite D-4<br>Glendale, AZ 85306',
+      mapCity: 'GLENDALE, AZ',
+      street: '5620 W. THUNDERBIRD ROAD',
+      region: 'GLENDALE, ARIZONA',
+      mapUrl: 'https://www.google.com/maps?q=5620%20W%20Thunderbird%20Road%2C%20Suite%20D-4%2C%20Glendale%2C%20AZ%2085306&output=embed',
+      directions: 'https://www.google.com/maps/search/?api=1&query=Adelayo+Law+Firm+PLLC%2C+5620+W+Thunderbird+Road%2C+Suite+D-4%2C+Glendale%2C+AZ+85306',
+      title: 'Map showing Adelayo Law Firm, PLLC at 5620 W. Thunderbird Road, Suite D-4, Glendale, Arizona 85306'
+    }
+  };
+  const officeFields = {
+    label: document.getElementById('office-type'),
+    city: document.getElementById('office-city'),
+    address: document.getElementById('office-address'),
+    mapCity: document.getElementById('office-map-city'),
+    street: document.getElementById('office-map-street'),
+    region: document.getElementById('office-map-region'),
+    map: document.getElementById('office-map-frame'),
+    directions: document.getElementById('office-directions')
+  };
+  officeButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const office = officeData[button.dataset.office];
+      if (!office) return;
+      officeButtons.forEach(item => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      officeFields.label.textContent = office.label;
+      officeFields.city.textContent = office.city;
+      officeFields.address.innerHTML = office.address;
+      officeFields.mapCity.textContent = office.mapCity;
+      officeFields.street.textContent = office.street;
+      officeFields.region.textContent = office.region;
+      officeFields.map.src = office.mapUrl;
+      officeFields.map.title = office.title;
+      officeFields.directions.href = office.directions;
+    });
+  });
+
 })();
